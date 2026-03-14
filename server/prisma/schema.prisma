@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id          String   @id @default(uuid())
+  fullName    String
+  email       String   @unique
+  phone       String   @unique
+  password    String
+  bloodGroup  String?
+  createdAt   DateTime @default(now())
+  
+  contacts    EmergencyContact[]
+  alerts      Alert[]
+}
+
+model EmergencyContact {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  phoneNumber String
+  
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Alert {
+  id          String   @id @default(uuid())
+  userId      String
+  status      String   @default("ACTIVE") // ACTIVE, RESOLVED, FALSE_ALARM
+  startTime   DateTime @default(now())
+  endTime     DateTime?
+  
+  user        User     @relation(fields: [userId], references: [id])
+  locations   Location[]
+}
+
+model Location {
+  id          String   @id @default(uuid())
+  alertId     String
+  latitude    Float
+  longitude   Float
+  timestamp   DateTime @default(now())
+  
+  alert       Alert    @relation(fields: [alertId], references: [id])
+}
